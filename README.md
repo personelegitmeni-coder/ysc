@@ -2,7 +2,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>YSC TÜPLERİ KONTROLLERİ</title>
+  <title>YSC TÜPLERİ KONTROLLERİ-Murat ORTAÇ</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -365,7 +365,7 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
   <script>
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyRiTp-Ukg4XlpVf8vwGT0HzLSkIyOCwvDHeywQ7nRj6Zoo-L40iX4UoFxoetuGTBgTbA/exec";
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwJUtl_lz02PSDNyBgN5PnUQbfi3WxIuednXpvZZrGAjPnjeZr4RpP4uSVM4PY8zk-KXw/exec";
     const _0x7k2p = "Mzk0Mzkz";
 
     const DEFAULT_TANIMLAR = {
@@ -423,16 +423,67 @@
       const s = String(val).trim();
       const mIso = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
       if (mIso) return `${mIso[3]}.${mIso[2]}.${mIso[1]}`;
+
+      const mDmy = s.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);
+      if (mDmy) {
+        return `${String(mDmy[1]).padStart(2, "0")}.${String(mDmy[2]).padStart(2, "0")}.${mDmy[3]}`;
+      }
+
+      if (s.indexOf("GMT") !== -1) {
+        const parsed = new Date(s);
+        if (!isNaN(parsed.getTime())) {
+          const dd = String(parsed.getDate()).padStart(2, "0");
+          const mm = String(parsed.getMonth() + 1).padStart(2, "0");
+          const yyyy = parsed.getFullYear();
+          return `${dd}.${mm}.${yyyy}`;
+        }
+      }
+      return s;
+    }
+
+    function formatDisplayTime(val) {
+      if (!val) return "";
+      const s = String(val).trim();
+      const mTime = s.match(/(\d{1,2}):(\d{2})(?::\d{2})?/);
+      if (mTime) {
+        return `${String(mTime[1]).padStart(2, "0")}:${mTime[2]}`;
+      }
+      if (s.indexOf("1899") !== -1 || s.indexOf("GMT") !== -1) {
+        const parsed = new Date(s);
+        if (!isNaN(parsed.getTime())) {
+          const hh = String(parsed.getHours()).padStart(2, "0");
+          const min = String(parsed.getMinutes()).padStart(2, "0");
+          return `${hh}:${min}`;
+        }
+      }
+      return s;
+    }
+
+    function formatDisplayDateTime(val) {
+      if (!val) return "-";
+      const s = String(val).trim();
+      if (s.indexOf("GMT") !== -1) {
+        const parsed = new Date(s);
+        if (!isNaN(parsed.getTime())) {
+          const dd = String(parsed.getDate()).padStart(2, "0");
+          const mm = String(parsed.getMonth() + 1).padStart(2, "0");
+          const yyyy = parsed.getFullYear();
+          const hh = String(parsed.getHours()).padStart(2, "0");
+          const min = String(parsed.getMinutes()).padStart(2, "0");
+          return `${dd}.${mm}.${yyyy} - ${hh}:${min}`;
+        }
+      }
       return s;
     }
 
     function parseRecordDate(str) {
-      if (!str) return 0;
-      const m = String(str).match(/(\d{1,2})\.(\d{1,2})\.(\d{4})\s*-\s*(\d{1,2}):(\d{1,2})/);
+      const clean = formatDisplayDateTime(str);
+      if (!clean || clean === "-") return 0;
+      const m = String(clean).match(/(\d{1,2})\.(\d{1,2})\.(\d{4})\s*-\s*(\d{1,2}):(\d{1,2})/);
       if (m) {
         return new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]), Number(m[4]), Number(m[5])).getTime();
       }
-      const parsed = Date.parse(str);
+      const parsed = Date.parse(clean);
       return isNaN(parsed) ? 0 : parsed;
     }
 
@@ -685,7 +736,7 @@
       setSelectByText("durum", rec["DURUM"] || "");
       document.getElementById("aciklama").value = rec["AÇIKLAMA"] || "";
 
-      const rawDate = String(rec["SON KONTROL TARİHİ"] || "").trim();
+      const rawDate = formatDisplayDate(rec["SON KONTROL TARİHİ"] || "").trim();
       const dmy = rawDate.match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
       document.getElementById("sonKontrolTarihi").value = dmy
         ? `${dmy[3]}-${dmy[2]}-${dmy[1]}`
@@ -801,6 +852,8 @@
         const focusBtn = c
           ? `<button type="button" class="btn-blue btn-sm" onclick="focusRecordOnMap(${c.lat},${c.lng})">📍 Harita</button>`
           : "";
+        const cleanSonKontrol = formatDisplayDate(r["SON KONTROL TARİHİ"] || "");
+        const cleanTarihSaat = formatDisplayDateTime(r["TARİH/SAAT"] || "");
         return `
           <div class="record-card">
             <div class="record-top">
@@ -813,10 +866,10 @@
             <div class="record-meta">
               <b>Birim İçi Konumu:</b> ${r["BİRİM İÇİ KONUMU"] || "-"}<br>
               ${r["KONUM"] ? `<b>Konum:</b> ${r["KONUM"]}<br>` : ""}
-              <b>Son Kontrol Tarihi:</b> ${r["SON KONTROL TARİHİ"] || "-"}<br>
+              <b>Son Kontrol Tarihi:</b> ${cleanSonKontrol}<br>
               <b>Personel:</b> ${r["PERSONEL"] || "-"}<br>
               ${r["AÇIKLAMA"] ? `<b>Açıklama:</b> ${r["AÇIKLAMA"]}<br>` : ""}
-              <b>Kayıt Tarihi/Saati:</b> ${r["TARİH/SAAT"] || "-"}
+              <b>Kayıt Tarihi/Saati:</b> ${cleanTarihSaat}
             </div>
             <div class="record-actions no-print">
               ${focusBtn}
@@ -843,8 +896,8 @@
         "KG": r["KG"] || "",
         "DURUM": r["DURUM"] || "",
         "AÇIKLAMA": r["AÇIKLAMA"] || "",
-        "SON KONTROL TARİHİ": r["SON KONTROL TARİHİ"] || "",
-        "TARİH/SAAT": r["TARİH/SAAT"] || "",
+        "SON KONTROL TARİHİ": formatDisplayDate(r["SON KONTROL TARİHİ"] || ""),
+        "TARİH/SAAT": formatDisplayDateTime(r["TARİH/SAAT"] || ""),
         "PERSONEL": r["PERSONEL"] || ""
       }));
       const ws = XLSX.utils.json_to_sheet(list);
