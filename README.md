@@ -365,7 +365,7 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
   <script>
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxjXN0RJReQZkd2CVAftnml9P2ENnG-vnhsQhu9GyH_cNUoO3KJeJyP2UrMeAsOdFAAAw/exec";
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyRiTp-Ukg4XlpVf8vwGT0HzLSkIyOCwvDHeywQ7nRj6Zoo-L40iX4UoFxoetuGTBgTbA/exec";
     const _0x7k2p = "Mzk0Mzkz";
 
     const DEFAULT_TANIMLAR = {
